@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/lux/bootstrap.min.css" rel="stylesheet">
+    <title>แก้ไขสินค้า</title>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+
+    <main class="container py-5" style="max-width:720px;">
+      <h1 class="h3 fw-bold mb-4">📝 แก้ไขชื่ออุปกรณ์</h1>
+
+      <% if (error) { %>
+        <div class="alert alert-danger"><%= error %></div>
+      <% } %>
+
+      <!-- เปิดฟอร์มครั้งเดียว และไม่ปิดก่อนเวลา -->
+      <form method="POST" action="/items/<%= item._id %>?_method=PUT" class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label">ชื่อสินค้า</label>
+            <input type="text" name="name" class="form-control" value="<%= item.name %>" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">จำนวนสต็อก (อ่านอย่างเดียว)</label>
+            <input type="number" class="form-control" value="<%= item.stock %>" readonly>
+            <small class="text-muted">ถ้าจะเปลี่ยนจำนวน ให้ไปใช้ปุ่ม “รับเข้า/ตัดออก” ที่หน้ารายการ</small>
+          </div>
+        </div>
+        <div class="card-footer bg-light d-flex justify-content-between">
+          <a href="/items" class="btn btn-outline-secondary">กลับ</a>
+          <button type="submit" class="btn btn-primary">บันทึก</button>
+        </div>
+      </form>
+    </main>
+  </body>
+</html>

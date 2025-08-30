@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/lux/bootstrap.min.css" rel="stylesheet">
+    <title>รายการชุด (BOM)</title>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+
+    <main class="container py-5">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 fw-bold">🧩 รายการอุปกรณ์</h1>
+        <a href="/bundles/new" class="btn btn-success btn-sm">➕ เพิ่มรายการอุปกร์</a>
+      </div>
+
+      <% if (typeof err !== 'undefined' && err) { %>
+        <div class="alert alert-danger"><%= err %></div>
+      <% } %>
+      <% if (typeof msg !== 'undefined' && msg) { %>
+        <div class="alert alert-success"><%= msg %></div>
+      <% } %>
+
+      <% if (!bundles || bundles.length === 0) { %>
+        <div class="alert alert-info">ยังไม่มีชุดอุปกรณ์ — สร้างอุปกรณ์แรกได้ที่ปุ่ม “เพิ่มรายการอุปกรณ์”</div>
+      <% } else { %>
+        <div class="list-group">
+          <% bundles.forEach(b => { %>
+            <div class="list-group-item">
+              <div class="d-flex justify-content-between align-items-start">
+  <!-- ฝั่งซ้าย -->
+  <div class="me-3 flex-grow-1">
+    <div class="fw-bold"><%= b.name %></div>
+    <div class="text-muted small">
+      <% (b.components || []).forEach((c, idx) => { %>
+        <%= (c.item && c.item.name) ? c.item.name : '(ถูกลบแล้ว)' %> x <%= c.qty %><%= idx < b.components.length - 1 ? ', ' : '' %>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- ฝั่งขวา -->
+  <div class="d-flex align-items-center gap-2 flex-shrink-0">
+    <!-- เบิกชุด -->
+    <form method="POST"
+          action="/bundles/<%= b._id %>/issue"
+          class="d-flex gap-2"
+          onsubmit="return askBundleNote(this)">
+      <input type="number" name="qty" class="form-control form-control-sm"
+             style="width:110px" value="1" min="1" required>
+      <input type="hidden" name="note" value="">
+      <button class="btn btn-sm btn-outline-primary">เบิกอุปกรณ์</button>
+    </form>
+
+    <a href="/bundles/<%= b._id %>/edit" class="btn btn-sm btn-warning">แก้ไข</a>
+
+    <form method="POST"
+          action="/bundles/<%= b._id %>?_method=DELETE"
+          class="js-delete-bundle">
+      <button class="btn btn-sm btn-outline-danger" type="submit">ลบ</button>
+    </form>
+  </div>
+</div>
+
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </main>
+
+    <!-- โหลด SweetAlert2 หนึ่งครั้งพอ -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- วางสคริปต์ "ภายใน" body (ก่อน </body>) เท่านั้น -->
+    <script>
+      // ป็อปอัพหมายเหตุตอน "เบิกชุด"
+      function askBundleNote(form) {
+        const qty = Number(form.qty.value || 0);
+        if (!qty || qty < 1) {
+          Swal.fire({ icon: 'warning', title: 'กรุณาใส่จำนวนชุดที่จะเบิก', confirmButtonText: 'ตกลง' });
+          return false;
+        }
+        Swal.fire({
+          title: 'หมายเหตุ',
+          input: 'textarea',
+          showCancelButton: true,
+          confirmButtonText: 'บันทึก',
+          cancelButtonText: 'ยกเลิก',
+          allowOutsideClick: false
+        }).then(result => {
+          if (result.isConfirmed) {
+            form.note.value = (result.value || '').trim();
+            form.submit();
+          }
+        });
+        return false;
+      }
+
+      // ป็อปอัพยืนยันตอน "ลบชุด"
+      document.addEventListener('submit', async (e) => {
+        const form = e.target;
+        if (!form.classList.contains('js-delete-bundle')) return;
+
+        e.preventDefault();
+
+        const res = await Swal.fire({
+          title: 'ยืนยันลบชุดนี้?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'ลบ',
+          cancelButtonText: 'ยกเลิก',
+          confirmButtonColor: '#d33',
+          cancelButtonColor: '#6c757d',
+          reverseButtons: true
+        });
+
+        if (res.isConfirmed) form.submit();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/lux/bootstrap.min.css" rel="stylesheet">
+    <title>Stok IT OKVIP</title>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+
+    <main class="container py-5">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 fw-bold">📦 รายการอุปกรณ์</h1>
+        <a href="/items/new" class="btn btn-success btn-sm">➕ เพิ่มอุปกรณ์</a>
+      </div>
+
+      <% if (items.length === 0) { %>
+        <div class="alert alert-info">ยังไม่มีสินค้าในระบบ</div>
+      <% } else { %>
+        <table class="table table-bordered align-middle">
+  <thead class="text-center">
+
+    <tr>
+      <th style="width:40%;">ชื่ออุปกรณ์</th>
+      <th style="width:15%;">คงเหลือ</th>
+      <th style="width:45%;">จัดการ</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% items.forEach(it => { %>
+      <tr>
+        <td><strong><%= it.name %></strong></td>
+        <td class="text-center"><span class="badge bg-secondary"><%= it.stock %></span></td>
+        <td class="text-center">
+  <div class="d-inline-flex justify-content-center align-items-center gap-2 flex-wrap">
+            <!-- รับเข้า/ตัดออก แบบเร็ว -->
+            <form method="POST"
+      action="/items/<%= it._id %>/adjust"
+      class="d-flex gap-2"
+      data-before="<%= it.stock %>">
+  <input type="number" name="delta" class="form-control form-control-sm" style="width:120px" placeholder="+5 หรือ -3" required>
+  <input type="hidden" name="note" value="">
+  <button class="btn btn-sm btn-outline-primary"
+          type="button"
+          onclick="askAdjustNote(this.closest('form'))">
+    ปรับสต็อก
+  </button>
+</form>
+
+
+<a class="btn btn-sm btn-warning" href="/items/<%= it._id %>/edit">แก้ไข</a>
+
+<form method="POST"
+      action="/items/<%= it._id %>?_method=DELETE"
+      class="js-delete-form">
+  <button class="btn btn-sm btn-outline-danger" type="submit">ลบ</button>
+</form>
+
+          </div>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+
+      <% } %>
+      <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+      <script>
+document.addEventListener('submit', async (e) => {
+  const form = e.target;
+  if (!form.classList.contains('js-delete-form')) return;
+
+  e.preventDefault(); // กันไม่ให้ส่งฟอร์มทันที
+
+  const res = await Swal.fire({
+    title: 'ยืนยันลบ?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'ลบ',
+    cancelButtonText: 'ยกเลิก',
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#6c757d',
+    reverseButtons: true
+  });
+
+  if (res.isConfirmed) form.submit();
+});
+</script>
+
+<script>
+  function askAdjustNote(form) {
+    const deltaStr = String(form.delta.value || '').trim();
+    if (!deltaStr) {
+      Swal.fire({ icon: 'warning', title: 'กรุณาใส่จำนวนที่จะปรับ' });
+      return false;
+    }
+
+    const before = Number(form.dataset.before || '0');
+    const delta  = Number(deltaStr);
+    if (Number.isInteger(delta) && delta < 0 && before + delta < 0) {
+      Swal.fire({ icon: 'error', title: 'สต็อกไม่พอที่จะตัดออก' });
+      return false;
+    }
+
+    Swal.fire({
+      title: 'หมายเหตุ',
+      input: 'textarea',
+      showCancelButton: true,
+      confirmButtonText: 'บันทึก',
+      cancelButtonText: 'ยกเลิก',
+      allowOutsideClick: false
+    }).then(result => {
+      if (result.isConfirmed) {
+        form.note.value = (result.value || '').trim();
+        form.submit();   // ✅ ส่งฟอร์มตามปกติ -> server redirect ได้
+      }
+    });
+    return false;
+  }
+</script>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/lux/bootstrap.min.css" rel="stylesheet">
+    <title>ประวัติการเคลื่อนไหว</title>
+  </head>
+  <body>
+     <%- include('../partials/nav') %>
+
+    <main class="container py-5">
+      <h1 class="h3 fw-bold mb-4">📜 ประวัติการเคลื่อนไหว</h1>
+
+      <% if (!logs || logs.length === 0) { %>
+        <div class="alert alert-info">ยังไม่มีประวัติ</div>
+      <% } else { %>
+        <table class="table table-bordered align-middle">
+          <thead>
+  <tr>
+    <th>วันที่/เวลา</th>
+    <th>ประเภท</th>
+    <th>ชุด / รายชื่ออุปกรณ์</th>
+    <th>จำนวน</th>
+    <th>ก่อน → หลัง</th>
+    <th>หมายเหตุ</th>  <!-- เพิ่มคอลัมน์ -->
+  </tr>
+</thead>
+
+          <tbody>
+  <% logs.forEach(l => { %>
+    <tr>
+      <!-- เวลา -->
+      <td class="small"><%= l.atFmt %></td>
+
+      <!-- ประเภท -->
+      <td>
+        <% if (l.type === 'bundle_issue') { %>
+          <span class="badge bg-danger">เบิกชุด</span>
+        <% } else if (l.type === 'receive') { %>
+          <span class="badge bg-success">รับเข้า</span>
+        <% } else if (l.type === 'consume') { %>
+          <span class="badge bg-warning text-dark">ปรับสต็อก</span>
+        <% } else { %>
+          <span class="badge bg-secondary"><%= l.type %></span>
+        <% } %>
+      </td>
+
+      <!-- คอลัมน์ ชุด / สินค้า -->
+<td>
+  <% if (l.type === 'bundle_issue') { %>
+    <div class="fw-bold"><%= l.bundleName %></div>
+    <% if (l.itemName) { %>
+      <div class="text-muted small"><%= l.itemName %></div>
+    <% } %>
+  <% } else { %>
+    <div class="text-muted small"><%= l.itemName || '' %></div>
+  <% } %>
+</td>
+
+      <!-- จำนวน -->
+      <td>
+        <% if (l.type === 'bundle_issue') { %>
+          -<%= l.qty %>
+        <% } else { %>
+          <%= l.type === 'receive' ? '+' : '-' %><%= l.qty %>
+        <% } %>
+      </td>
+
+      <!-- คอลัมน์ ก่อน → หลัง -->
+<td class="small">
+  <% if (l.type === 'bundle_issue' && l.itemName) { %>
+    <%= (typeof l.before === 'number' ? l.before : '') %> → <%= (typeof l.after === 'number' ? l.after : '') %>
+  <% } else if (l.type === 'bundle_issue') { %>
+    -
+  <% } else { %>
+    <%= (typeof l.before === 'number' ? l.before : '') %> → <%= (typeof l.after === 'number' ? l.after : '') %>
+  <% } %>
+</td>
+
+      <!-- หมายเหตุ -->
+      <td><%= l.note || '' %></td>
+    </tr>
+  <% }) %>
+</tbody>
+
+
+        </table>
+      <% } %>
+    </main>
+  </body>
+</html>

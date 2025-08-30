@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/lux/bootstrap.min.css" rel="stylesheet">
+    <title>แก้ไขชุด (BOM)</title>
+  </head>
+  <body>
+   <%- include('../partials/nav') %>
+
+    <main class="container py-5" style="max-width:900px;">
+      <h1 class="h3 fw-bold mb-4">📝 แก้ไขชุด</h1>
+
+      <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+      <!-- ใช้ _id (Mongo) -->
+      <form method="POST" action="/bundles/<%= bundle._id %>?_method=PUT" class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label">ชื่อชุด</label>
+            <input type="text" name="name" class="form-control" value="<%= bundle.name %>" required>
+          </div>
+
+          <div class="mb-2 d-flex justify-content-between align-items-center">
+            <label class="form-label mb-0">ชิ้นส่วนในชุด</label>
+            <button type="button" class="btn btn-sm btn-outline-success" onclick="addRow()">เพิ่มอุปกรณ์</button>
+          </div>
+
+          <div id="rows">
+            <% (bundle.components || []).forEach((c, idx) => { %>
+              <div class="row g-2 align-items-center mb-2 bundle-row">
+                <div class="col-md-7">
+                  <select name="itemIds[]" class="form-select" required>
+                    <option value="" disabled>-- เลือกอุปกรณ์ --</option>
+                    <% items.forEach(it => { %>
+                      <option value="<%= it._id %>" <%= String(c.itemId) === String(it._id) ? 'selected' : '' %>>              
+                        <%= it.name %>
+                      </option>
+                    <% }) %>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <input type="number" name="qtys[]" class="form-control" min="1" step="1" value="<%= c.qty || 1 %>" required>
+                </div>
+                <div class="col-md-2">
+                  <button type="button" class="btn btn-outline-danger w-100"
+                          onclick="removeRow(this)"
+                          <%= idx===0 && (bundle.components || []).length<=1 ? 'disabled' : '' %>>
+                          ลบ
+                  </button>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="card-footer bg-light d-flex justify-content-between">
+          <a href="/bundles" class="btn btn-outline-secondary">กลับ</a>
+          <button type="submit" class="btn btn-primary">บันทึก</button>
+        </div>
+      </form>
+    </main>
+
+    <script>
+      function addRow() {
+        const rows = document.getElementById('rows')
+        const tpl = rows.querySelector('.bundle-row')
+        const clone = tpl.cloneNode(true)
+
+        // reset ให้เลือก placeholder และ qty = 1
+        const sel = clone.querySelector('select')
+        sel.selectedIndex = 0
+
+        const qty = clone.querySelector('input[name="qtys[]"]') || clone.querySelector('input[name="qtys"]')
+        if (qty) qty.value = 1
+
+        // เปิดปุ่มลบ
+        clone.querySelector('button').disabled = false
+        rows.appendChild(clone)
+      }
+
+      function removeRow(btn) {
+        const rows = document.getElementById('rows')
+        if (rows.children.length > 1) btn.closest('.bundle-row').remove()
+      }
+    </script>
+  </body>
+</html>

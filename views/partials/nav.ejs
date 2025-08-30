@@ -1,0 +1,31 @@
+<nav class="navbar navbar-expand-lg bg-dark navbar-dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/">CHECKSTOCK IT</a>
+    <div class="ms-auto d-flex gap-2">
+      <a href="/items"
+         class="<%= active==='items'   ? 'btn btn-light text-dark btn-sm' : 'btn btn-outline-light btn-sm' %>">รายการอุปกรณ์</a>
+      <a href="/bundles"
+         class="<%= active==='bundles' ? 'btn btn-light text-dark btn-sm' : 'btn btn-outline-light btn-sm' %>">เบิกอุปกรณ์</a>
+      <a href="/logs"
+         class="<%= active==='logs'    ? 'btn btn-light text-dark btn-sm' : 'btn btn-outline-light btn-sm' %>">ประวัติ</a>
+    </div>
+  </div>
+</nav>
+
+<!-- SweetAlert2: โหลดครั้งเดียว แล้วตั้งธีมให้ทุก popup -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+  (function () {
+    const Styled = Swal.mixin({
+      customClass: {
+        popup: 'rounded-4 shadow',
+        confirmButton: 'btn btn-dark',
+        cancelButton: 'btn btn-outline-secondary'
+      },
+      buttonsStyling: false,
+      allowOutsideClick: false,
+      allowEnterKey: false
+    });
+    
+  })();
+</script>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/lux/bootstrap.min.css" rel="stylesheet">
+    <title>สร้างชุด (BOM)</title>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+
+    <main class="container py-5" style="max-width:900px;">
+      <h1 class="h3 fw-bold mb-4">🧩 สร้างชุด (BOM)</h1>
+
+      <% if (error) { %>
+        <div class="alert alert-danger"><%= error %></div>
+      <% } %>
+
+      <form method="POST" action="/bundles" id="bundleForm" class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label">ชื่อชุด</label>
+            <input type="text" name="name" class="form-control" placeholder="เช่น คอม 1 เครื่อง (สำนักงาน)" value="<%= (old && old.name) ? old.name : '' %>" required>
+          </div>
+
+          <div class="mb-2 d-flex justify-content-between align-items-center">
+            <label class="form-label mb-0">ชิ้นส่วนในชุด</label>
+            <button type="button" class="btn btn-sm btn-outline-success" onclick="addRow()">เพิ่มอุปกรณ์</button>
+          </div>
+
+          <div id="rows">
+            <% 
+              // ค่าิเริ่มต้น: 1 แถว เลือกเป็นสินค้าตัวแรก (_id) และ qty = 1
+              const defaultRows = items.length ? [{ itemId: items[0]._id, qty: 1 }] : [];
+              ( (old && old.rows && old.rows.length ? old.rows : defaultRows) ).forEach((r, idx) => { 
+            %>
+              <div class="row g-2 align-items-center mb-2 bundle-row">
+                <div class="col-md-7">
+                  <select name="itemIds[]" class="form-select" required>
+                    <!-- ตัวเลือกเปล่าไว้กันเบราว์เซอร์ฟ้อง required ถ้ายังไม่ได้เลือก -->
+                    <option value="" disabled <%= r && r.itemId ? '' : 'selected' %>>-- เลือกอุปกรณ์ --</option>
+                    <% items.forEach(it => { %>
+                      <option value="<%= it._id %>" <%= String(r.itemId) === String(it._id) ? 'selected' : '' %>><%= it.name %></option>
+                    <% }) %>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <input type="number" class="form-control" name="qtys[]" min="1" step="1" placeholder="จำนวน" value="<%= r.qty || 1 %>" required>
+                </div>
+                <div class="col-md-2">
+                  <button type="button" class="btn btn-outline-danger w-100" onclick="removeRow(this)" <%= idx===0 && (!old || !old.rows || old.rows.length<=1) ? 'disabled' : '' %>>ลบ</button>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="card-footer bg-light d-flex justify-content-between">
+          <a href="/bundles" class="btn btn-outline-secondary">กลับ</a>
+          <button type="submit" class="btn btn-success">บันทึกชุด</button>
+        </div>
+      </form>
+    </main>
+
+    <script>
+      function addRow() {
+        const rows = document.getElementById('rows')
+        const row = rows.querySelector('.bundle-row')
+        const clone = row.cloneNode(true)
+
+        // reset ค่าแถวใหม่: ให้กลับไปที่ placeholder และ qty = 1
+        const sel = clone.querySelector('select')
+        sel.selectedIndex = 0   // เลือก option เปล่า
+        const qty = clone.querySelector('input[name="qtys[]"]') || clone.querySelector('input[name="qtys"]')
+        if (qty) qty.value = 1
+
+        // ปุ่มลบของแถวใหม่ต้องไม่ disabled
+        clone.querySelector('button').disabled = false
+        rows.appendChild(clone)
+      }
+
+      function removeRow(btn) {
+        const rows = document.getElementById('rows')
+        if (rows.children.length > 1) {
+          btn.closest('.bundle-row').remove()
+        }
+      }
+    </script>
+  </body>
+</html>
